@@ -26,6 +26,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.Maps;
 
 import utils.DataUtils;
+import utils.Instants;
+import utils.LocalDateTimes;
+import utils.LocalTimes;
 import utils.Split;
 import utils.json.JacksonDeserializationException;
 import utils.json.JsonScalars;
@@ -180,7 +183,7 @@ public final class DataTypes {
 	
 		@Override
 		public String toValueString(Object value) {
-			// DataUtils.asBoolean()는 null을 false로 바꾸므로 null은 따로 처리한다.
+			// DataUtils.asBoolean()는 null을 받지 않으므로 null은 따로 처리한다.
 			return (value != null) ? "" + DataUtils.asBoolean(value) : null;
 		}
 	
@@ -240,7 +243,11 @@ public final class DataTypes {
 				return null;
 			}
 			
-			LocalDateTime ldt = DataUtils.asDatetime(obj);
+			LocalDateTime ldt = LocalDateTimes.from(obj, ZoneId.systemDefault());
+			if ( ldt == null ) {
+				// 빈 문자열
+				return null;
+			}
 			String ldtStr = ldt.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 			if ( ldtStr.indexOf('.') >= 0 ) {
 				Split split = Split.splitLast(ldtStr, ":");
@@ -277,7 +284,7 @@ public final class DataTypes {
 
 		@Override
 		public Instant fromJdbcObject(Object jdbcObj) {
-			return DataUtils.asInstant(jdbcObj);
+			return Instants.from(jdbcObj, ZoneId.systemDefault());
 		}
 	}
 
@@ -422,7 +429,7 @@ public final class DataTypes {
 	
 		@Override
 		public String toValueString(Object obj) {
-			// DataUtils.asFloat()는 null을 0으로 바꾸므로 null은 따로 처리한다.
+			// DataUtils.asFloat()는 null을 받지 않으므로 null은 따로 처리한다.
 			return (obj != null) ? "" + DataUtils.asFloat(obj) : null;
 		}
 	
@@ -464,7 +471,7 @@ public final class DataTypes {
 	
 		@Override
 		public String toValueString(Object obj) {
-			// DataUtils.asInt()는 null을 0으로 바꾸므로 null은 따로 처리한다.
+			// DataUtils.asInt()는 null을 받지 않으므로 null은 따로 처리한다.
 			return (obj != null) ? "" + DataUtils.asInt(obj) : null;
 		}
 	
@@ -506,7 +513,7 @@ public final class DataTypes {
 	
 		@Override
 		public String toValueString(Object obj) {
-			// DataUtils.asLong()는 null을 0으로 바꾸므로 null은 따로 처리한다.
+			// DataUtils.asLong()는 null을 받지 않으므로 null은 따로 처리한다.
 			return (obj != null) ? "" + DataUtils.asLong(obj) : null;
 		}
 	
@@ -548,7 +555,7 @@ public final class DataTypes {
 	
 		@Override
 		public String toValueString(Object obj) {
-			// DataUtils.asShort()는 null을 0으로 바꾸므로 null은 따로 처리한다.
+			// DataUtils.asShort()는 null을 받지 않으므로 null은 따로 처리한다.
 			return (obj != null) ? "" + DataUtils.asShort(obj) : null;
 		}
 	
@@ -590,7 +597,7 @@ public final class DataTypes {
 	
 		@Override
 		public String toValueString(Object obj) {
-			// DataUtils.asDouble()는 null을 0으로 바꾸므로 null은 따로 처리한다.
+			// DataUtils.asDouble()는 null을 받지 않으므로 null은 따로 처리한다.
 			return (obj != null) ? "" + DataUtils.asDouble(obj) : null;
 		}
 	
@@ -681,7 +688,7 @@ public final class DataTypes {
 	
 		@Override
 		public String toValueString(Object obj) {
-			LocalTime time = DataUtils.asTime(obj);
+			LocalTime time = LocalTimes.from(obj, ZoneId.systemDefault());
 			return (time != null) ? DateTimeFormatter.ISO_LOCAL_TIME.format(time) : null;
 		}
 	
@@ -705,7 +712,7 @@ public final class DataTypes {
 
 		@Override
 		public LocalTime fromJdbcObject(Object jdbcObj) {
-			return DataUtils.asTime(jdbcObj);
+			return LocalTimes.from(jdbcObj, ZoneId.systemDefault());
 		}
 	}
 

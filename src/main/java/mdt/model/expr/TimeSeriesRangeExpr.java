@@ -2,6 +2,7 @@ package mdt.model.expr;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.jetbrains.annotations.Nullable;
@@ -123,15 +124,15 @@ public sealed interface TimeSeriesRangeExpr extends MDTExpression
 		 *
 		 * @return	시계열 구간.
 		 * @throws IllegalArgumentException	시작/종료 표현식의 평가 결과가 문자열이 아닌 경우.
-		 * @throws RuntimeException	시각 문자열을 해석할 수 없는 경우 ({@link Instants#parse(String)}의 예외).
+		 * @throws RuntimeException	시각 문자열을 해석할 수 없는 경우 ({@link Instants#parse(String, java.time.ZoneId)}의 예외).
 		 */
 		@Override
 		public TimeSeriesRange evaluate() {
 			String start = evaluateString(m_startExpr, "start");
 			String end = evaluateString(m_endExpr, "end");
 			
-			Instant startTs = Nullables.map(start, Instants::parse);  // validate startStr
-			Instant endTs = Nullables.map(end, Instants::parse);  // validate endStr
+			Instant startTs = Nullables.map(start, str -> Instants.parse(str, ZoneId.systemDefault()));  // validate startStr
+			Instant endTs = Nullables.map(end, str -> Instants.parse(str, ZoneId.systemDefault()));  // validate endStr
 			return TimeSeriesRange.between(startTs, endTs);
 		}
 		
@@ -180,7 +181,7 @@ public sealed interface TimeSeriesRangeExpr extends MDTExpression
 				throw new IllegalArgumentException("'from' must be a String expression: " + from);
 			}
 
-			Instant fromTs = Instants.parse(fromStr);  // validate fromStr
+			Instant fromTs = Instants.parse(fromStr, ZoneId.systemDefault());  // validate fromStr
 			return TimeSeriesRange.since(fromTs, m_length);
 		}
 	}

@@ -21,7 +21,7 @@ import com.google.common.collect.Sets;
 import utils.Preconditions;
 import utils.StopWatch;
 import utils.Throwables;
-import utils.UnitUtils;
+import utils.Durations;
 import utils.async.Executions;
 import utils.async.StartableExecution;
 import utils.func.CheckedRunnableX;
@@ -61,7 +61,7 @@ import mdt.model.instance.MDTInstanceStatus;
 public class StartMDTInstances implements CheckedRunnableX<InterruptedException> {
 	private static final Logger s_logger = LoggerFactory.getLogger(StartMDTInstances.class);
 	/** 기본 상태 확인 주기 (1초). */
-	private static final Duration DEFAULT_POLLING_INTERVAL = UnitUtils.parseDuration("1s");
+	private static final Duration DEFAULT_POLLING_INTERVAL = Durations.parse("1s");
 
 	private final MDTInstanceManager m_manager;
 	private final List<String> m_instanceIdList;

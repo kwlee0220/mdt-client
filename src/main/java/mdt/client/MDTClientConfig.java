@@ -16,9 +16,10 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 
 import org.jetbrains.annotations.Nullable;
 
-import utils.UnitUtils;
+import utils.Durations;
 import utils.Utilities;
 import utils.func.FOption;
+import utils.func.Nullables;
 import utils.io.FileUtils;
 import utils.io.IOUtils;
 
@@ -165,11 +166,11 @@ public final class MDTClientConfig {
 	/**
 	 * 문자열 형식의 HTTP 접속 제한시간을 설정한다. YAML의 {@code connectTimeout} 항목에 대응한다.
 	 *
-	 * @param str	{@link UnitUtils#parseDuration(String)} 형식의 시간 문자열 (예: {@code 5s}).
+	 * @param str	{@link Durations#parse(String)} 형식의 시간 문자열 (예: {@code 5s}).
 	 */
 	@JsonProperty("connectTimeout")
 	public void setConnectTimeoutString(String str) {
-		m_connectTimeout = UnitUtils.parseDuration(str);
+		m_connectTimeout = Nullables.map(str, Durations::parse);
 	}
 	
 	/**
@@ -193,11 +194,11 @@ public final class MDTClientConfig {
 	/**
 	 * 문자열 형식의 HTTP 읽기 제한시간을 설정한다. YAML의 {@code readTimeout} 항목에 대응한다.
 	 *
-	 * @param str	{@link UnitUtils#parseDuration(String)} 형식의 시간 문자열 (예: {@code 30s}).
+	 * @param str	{@link Durations#parse(String)} 형식의 시간 문자열 (예: {@code 30s}).
 	 */
 	@JsonProperty("readTimeout")
 	public void setReadTimeoutString(String str) {
-		this.m_readTimeout = UnitUtils.parseDuration(str);
+		this.m_readTimeout = Nullables.map(str, Durations::parse);
 	}
 	
 	/**

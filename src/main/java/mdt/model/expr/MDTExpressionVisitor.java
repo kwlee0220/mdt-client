@@ -7,7 +7,7 @@ import java.util.List;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
-import utils.UnitUtils;
+import utils.Durations;
 
 import mdt.model.expr.LiteralExpr.FileValueSpec;
 import mdt.model.expr.LiteralExpr.MLPropertyValueSpec;
@@ -374,7 +374,7 @@ public class MDTExpressionVisitor extends MdtExprBaseVisitor<MDTExpression> {
 	@Override
 	public SimpleValueExpr<Duration> visitDurationLiteralSpec(DurationLiteralSpecContext ctx) {
 		// durationLiteralSpec: 3s, 500ms, 2h ...
-		return new SimpleValueExpr<>(UnitUtils.parseDuration(ctx.getText()));
+		return new SimpleValueExpr<>(Durations.parse(ctx.getText()));
 	}
 	@Override
 	public SimpleValueExpr<Duration> visitIso8601DurationLiteralSpec(Iso8601DurationLiteralSpecContext ctx) {

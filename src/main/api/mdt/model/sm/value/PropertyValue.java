@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Objects;
 
 import org.eclipse.digitaltwin.aas4j.v3.model.DataTypeDefXsd;
@@ -19,6 +20,7 @@ import com.fasterxml.jackson.databind.node.NullNode;
 import com.fasterxml.jackson.databind.node.TextNode;
 
 import utils.DataUtils;
+import utils.Instants;
 import utils.json.JacksonDeserializationException;
 import utils.json.JsonScalars;
 
@@ -248,7 +250,7 @@ public abstract sealed class PropertyValue<T> extends AbstractElementValue imple
 			case BOOLEAN:
 				return BOOLEAN((v != null) ? DataUtils.asBoolean(v) : null);
 			case DATE_TIME:
-				return DATE_TIME((v != null) ? DataUtils.asInstant(v) : null);
+				return DATE_TIME((v != null) ? Instants.from(v, ZoneId.systemDefault()) : null);
 			case DATE:
 				return DATE(asDate(v));
 			case DURATION:

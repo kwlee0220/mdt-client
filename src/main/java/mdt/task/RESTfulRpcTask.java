@@ -3,6 +3,7 @@ package mdt.task;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CancellationException;
@@ -20,7 +21,7 @@ import okhttp3.OkHttpClient;
 import utils.KeyValue;
 import utils.LoggerSettable;
 import utils.Throwables;
-import utils.UnitUtils;
+import utils.Durations;
 import utils.func.FOption;
 import utils.func.Nullables;
 import utils.http.RESTfulIOException;
@@ -171,8 +172,10 @@ public class RESTfulRpcTask implements MDTTask, LoggerSettable {
 	}
 	
 	/**
-	 * 기술자의 {@value TaskDescriptor#OPTION_POLL_INTERVAL} 옵션 값을 초 단위 duration으로 해석해 반환한다.
+	 * 기술자의 {@value TaskDescriptor#OPTION_POLL_INTERVAL} 옵션 값을 {@link Duration}으로 해석해 반환한다.
 	 * <p>
+	 * 값은 {@link Durations#parse(String, ChronoUnit)}에 {@link ChronoUnit#SECONDS}를 주어 해석한다.
+	 * 접미사가 없는 숫자는 초 단위이다(예: {@code 30}, {@code 1.5}, {@code 30s}, {@code PT1M}).
 	 * 동기 호출에서는 polling을 하지 않으므로 이 값은 태스크 수행에 사용되지 않는다.
 	 *
 	 * @return	polling 주기. 옵션이 없으면 {@link FOption#empty()}.
@@ -180,18 +183,21 @@ public class RESTfulRpcTask implements MDTTask, LoggerSettable {
 	 */
 	public FOption<Duration> getPollInterval() {
 		return m_descriptor.findOptionValue(TaskDescriptor.OPTION_POLL_INTERVAL)
-							.map(UnitUtils::parseSecondDuration);
+							.map(v -> Durations.parse(v, ChronoUnit.SECONDS));
 	}
 	
 	/**
-	 * 기술자의 {@value TaskDescriptor#OPTION_TIMEOUT} 옵션 값을 초 단위 duration으로 해석해 반환한다.
+	 * 기술자의 {@value TaskDescriptor#OPTION_TIMEOUT} 옵션 값을 {@link Duration}으로 해석해 반환한다.
+	 * <p>
+	 * 값은 {@link Durations#parse(String, ChronoUnit)}에 {@link ChronoUnit#SECONDS}를 주어 해석한다.
+	 * 접미사가 없는 숫자는 초 단위이다(예: {@code 30}, {@code 1.5}, {@code 30s}, {@code PT1M}).
 	 *
 	 * @return	제한 시간. 옵션이 없으면 {@link FOption#empty()}.
 	 * @throws IllegalArgumentException	옵션 값을 duration으로 해석할 수 없는 경우.
 	 */
 	public FOption<Duration> getTimeout() {
 		return m_descriptor.findOptionValue(TaskDescriptor.OPTION_TIMEOUT)
-							.map(UnitUtils::parseSecondDuration);
+							.map(v -> Durations.parse(v, ChronoUnit.SECONDS));
 	}
 
 	@Override

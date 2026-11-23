@@ -39,7 +39,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import utils.InternalException;
 import utils.LoggerSettable;
 import utils.Throwables;
-import utils.UnitUtils;
+import utils.Durations;
 import utils.async.PeriodicLoopExecution;
 import utils.func.FOption;
 import utils.func.Unchecked;
@@ -150,7 +150,7 @@ public class MqttService extends AbstractService implements LoggerSettable {
 		this(config.getBrokerUrl(), toOptions(config));
 		
 		if ( config.getReconnectInterval() != null ) {
-			setReconnectInterval(UnitUtils.parseDuration(config.getReconnectInterval()));
+			setReconnectInterval(Durations.parse(config.getReconnectInterval()));
 		}
 	}
 	
@@ -679,18 +679,18 @@ public class MqttService extends AbstractService implements LoggerSettable {
 		opts.setAutomaticReconnect(true);
 		
 		if ( config.getConnectionTimeout() != null ) {
-			int connTimeout = (int)UnitUtils.parseDuration(config.getConnectionTimeout()).toSeconds();
+			int connTimeout = (int)Durations.parse(config.getConnectionTimeout()).toSeconds();
 			opts.setConnectionTimeout(connTimeout);
 		}
 		
 		if ( config.getKeepAliveInterval() != null ) {
-			int keepAlive = (int)UnitUtils.parseDuration(config.getKeepAliveInterval()).toSeconds();
+			int keepAlive = (int)Durations.parse(config.getKeepAliveInterval()).toSeconds();
 			opts.setKeepAliveInterval(keepAlive);
 		}
 		
 		if ( config.getReconnectInterval() != null ) {
 			// 연결된 뒤 끊어졌을 때의 Paho 자동 재연결 간격 상한. 첫 연결 재시도 간격은 생성자에서 설정한다.
-			Duration interval = UnitUtils.parseDuration(config.getReconnectInterval());
+			Duration interval = Durations.parse(config.getReconnectInterval());
 			opts.setMaxReconnectDelay((int)Math.min(interval.toMillis(), Integer.MAX_VALUE));
 		}
 		

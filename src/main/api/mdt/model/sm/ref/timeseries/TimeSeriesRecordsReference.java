@@ -15,7 +15,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.Lists;
 
 import utils.Preconditions;
-import utils.UnitUtils;
+import utils.Durations;
 import utils.func.Funcs;
 import utils.json.JacksonUtils;
 import utils.stream.FStream;
@@ -393,10 +393,10 @@ public class TimeSeriesRecordsReference extends SubmodelBasedElementReference {
 	 * 				{@code columns} 필드를 담은 Json 노드.
 	 * @return 복원된 {@link TimeSeriesRecordsReference} 객체.
 	 * @throws IOException	{@code submodelReference}가 없거나 잘못된 경우, 또는 범위 필드의 형식이 잘못된 경우.
-	 * @throws IllegalArgumentException	범위 값이 유효하지 않거나(음수 개수 등) 단위 접미사 기간의 형식이
-	 * 									잘못된 경우.
-	 * @throws java.time.format.DateTimeParseException	시각 문자열이 ISO-8601 {@link Instant} 형식이 아니거나
-	 * 													ISO8601 기간의 형식이 잘못된 경우.
+	 * @throws IllegalArgumentException	범위 값이 유효하지 않거나(음수 개수 등) {@code last}의 기간 형식이 잘못된 경우
+	 * 									(ISO8601 표기와 단위 접미사 표기 모두, {@link Durations#parse(String)}).
+	 * @throws java.time.format.DateTimeParseException	{@code timeSpan}·{@code since}의 시각 문자열이 ISO-8601
+	 * 													{@link Instant} 형식이 아닌 경우.
 	 */
 	public static TimeSeriesRecordsReference deserializeFields(JsonNode jnode) throws IOException {
 		JsonNode smRefNode = JacksonUtils.getField(jnode, FIELD_SUBMODEL_REF);
@@ -422,7 +422,7 @@ public class TimeSeriesRecordsReference extends SubmodelBasedElementReference {
 					};
 					text = text.substring(0, atIdx);
 				}
-				Duration dur = UnitUtils.parseDuration(text);
+				Duration dur = Durations.parse(text);
 				range = TimeSeriesRange.last(dur, anchor);
 			}
 			else {

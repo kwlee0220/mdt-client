@@ -36,9 +36,10 @@ import mdt.model.sm.info.MDTAssetType;
  *   <li><b>필수(required)</b>: {@code id}, {@code aasId}, {@code status}, {@code assetType}.
  *       해당 필드들의 setter는 {@code null} 값을 거부하며, JSON 역직렬화 시에도 누락되면
  *       예외가 발생한다.</li>
- *   <li><b>선택(optional)</b>: {@code baseEndpoint}, {@code aasIdShort}, {@code globalAssetId}.
- *       {@code null}이 허용되며 {@link Nullable}로 표기된다. 특히 {@code baseEndpoint}는
- *       MDTInstance의 상태가 {@link MDTInstanceStatus#RUNNING}이 아닌 경우 {@code null}이다.</li>
+ *   <li><b>선택(optional)</b>: {@code baseEndpoint}, {@code operationControlEndpoint}, {@code aasIdShort},
+ *       {@code globalAssetId}. {@code null}이 허용되며 {@link Nullable}로 표기된다. 특히 {@code baseEndpoint}와
+ *       {@code operationControlEndpoint}는 MDTInstance의 상태가 {@link MDTInstanceStatus#RUNNING}이 아닌 경우
+ *       {@code null}이다.</li>
  * </ul>
  *
  * @author Kang-Woo Lee (ETRI)
@@ -50,6 +51,7 @@ public class InstanceDescriptor {
 	private String m_id;
 	private MDTInstanceStatus m_status;
 	private @Nullable String m_baseEndpoint;
+	private @Nullable String m_operationControlEndpoint;
 	
 	private String m_aasId;
 	private @Nullable String m_aasIdShort;
@@ -117,6 +119,28 @@ public class InstanceDescriptor {
 	 */
 	public void setBaseEndpoint(String endpoint) {
 		m_baseEndpoint = endpoint;
+	}
+	
+	/**
+	 * 대상 MDTInstance의 AAS 연산 취소 엔드포인트 주소를 반환한다.
+	 * <p>
+	 * AAS 비동기 연산 호출({@code invoke-async})로 시작한 실행은
+	 * {@code DELETE {operationControlEndpoint}/operation-executions/<base64url 실행 ID>}로 취소할 수 있다.
+	 * 인스턴스가 취소 엔드포인트를 열지 않았거나 RUNNING 상태가 아니면 {@code null}이다.
+	 *
+	 * @return	취소 엔드포인트 주소(예: {@code https://host:19081}). 없으면 {@code null}.
+	 */
+	@Nullable public String getOperationControlEndpoint() {
+		return m_operationControlEndpoint;
+	}
+	
+	/**
+	 * 대상 MDTInstance의 AAS 연산 취소 엔드포인트 주소를 설정한다.
+	 *
+	 * @param endpoint	취소 엔드포인트 주소. {@code null}이 허용된다.
+	 */
+	public void setOperationControlEndpoint(@Nullable String endpoint) {
+		m_operationControlEndpoint = endpoint;
 	}
 	
 	/**
@@ -294,6 +318,7 @@ public class InstanceDescriptor {
 			gen.writeStringField("assetType", at.name());
 			gen.writeStringField("status", st.name());
 			gen.writeStringField("baseEndpoint", desc.getBaseEndpoint());
+			gen.writeStringField("operationControlEndpoint", desc.getOperationControlEndpoint());
 			
 			gen.writeEndObject();
 		}
@@ -338,6 +363,8 @@ public class InstanceDescriptor {
 			desc.setAssetType(parseAssetType(requireTextField(node, "assetType", ctxt), ctxt));
 			desc.setStatus(parseStatus(requireTextField(node, "status", ctxt), ctxt));
 			desc.setBaseEndpoint(getText(node.get("baseEndpoint"), "baseEndpoint", ctxt));
+			desc.setOperationControlEndpoint(getText(node.get("operationControlEndpoint"),
+													"operationControlEndpoint", ctxt));
 
 			return desc;
 		}

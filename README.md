@@ -2,39 +2,61 @@
 
 ETRI MDT(Manufacturing Digital Twin) 시스템에 접근하는 Java 클라이언트 라이브러리다.
 
-MDT Manager와 각 MDTInstance의 AAS 서비스에 HTTP로 접근해 AAS·Submodel 모델, 레지스트리, MDTInstance, 워크플로를
-다룬다. 여러 MDT 프로젝트(mdt-manager, mdt-instance, mdt-cli, mdt-workflow 등)가 함께 쓰는 모델·참조·값·워크플로
-타입도 이 프로젝트에 있고, 모델 변환, 표현식 파싱, 연산 실행, 태스크, ROS2 데이터 변환 기능도 포함한다.
+MDT Manager와 각 MDTInstance의 AAS 서비스에 HTTP로 접근해 AAS·Submodel 모델, 레지스트리, MDTInstance, 워크플로를 다룬다. 여러 MDT 프로젝트(mdt-manager, mdt-instance, mdt-cli, mdt-workflow 등)가 함께 쓰는 모델·참조·값·워크플로 타입도 이 프로젝트에 있고, 모델 변환, 표현식 파싱, 연산 실행, 태스크, ROS2 데이터 변환 기능도 포함한다.
 
 > 예제의 URL, 인스턴스 id(`line-01`), Submodel 이름과 요소 경로는 연동할 환경에 맞게 바꾼다.
 
 ## 목차
 
-1. [개요](#1-개요)
-   - 1.1 [주요 기능](#11-주요-기능) · 1.2 [프로젝트 구조](#12-프로젝트-구조) · 1.3 [기능별 출발점](#13-기능별-출발점) ·
-     1.4 [관련 문서](#14-관련-문서)
-2. [빌드](#2-빌드)
-   - 2.1 [요구 사항](#21-요구-사항) · 2.2 [빌드 명령](#22-빌드-명령) · 2.3 [의존성](#23-의존성) · 2.4 [Docker 이미지](#24-docker-이미지)
-3. [전체 구조](#3-전체-구조)
-   - 3.1 [호출 흐름](#31-호출-흐름) · 3.2 [Registry·Repository·Service](#32-registryrepositoryservice)
-4. [접속](#4-접속)
-   - 4.1 [설정 파일](#41-설정-파일) · 4.2 [접속 방법](#42-접속-방법) · 4.3 [서비스 경로](#43-서비스-경로) · 4.4 [빠른 시작](#44-빠른-시작)
-5. [인스턴스와 AAS 서비스](#5-인스턴스와-aas-서비스)
-   - 5.1 [인스턴스 관리](#51-인스턴스-관리) · 5.2 [요소와 첨부파일](#52-요소와-첨부파일)
-6. [모델과 값](#6-모델과-값)
-   - 6.1 [세 가지 표현](#61-세-가지-표현) · 6.2 [값 변환 규칙](#62-값-변환-규칙) · 6.3 [모델 변환](#63-모델-변환)
-7. [참조와 MDT 표현식](#7-참조와-mdt-표현식)
-   - 7.1 [참조 사용 순서](#71-참조-사용-순서) · 7.2 [표현식 예](#72-표현식-예) · 7.3 [시계열 참조](#73-시계열-참조)
-8. [연산 실행](#8-연산-실행)
-   - 8.1 [AAS Operation](#81-aas-operation) · 8.2 [태스크로 연산 실행](#82-태스크로-연산-실행) · 8.3 [외부 HTTP RPC](#83-외부-http-rpc)
-9. [워크플로](#9-워크플로)
-   - 9.1 [데이터 모델](#91-데이터-모델) · 9.2 [`ArgumentSpec`과 `TaskArgument`](#92-argumentspec과-taskargument) ·
-     9.3 [태스크 명세](#93-태스크-명세) · 9.4 [워크플로 HTTP 관리](#94-워크플로-http-관리)
-10. [MQTT와 ROS2 데이터](#10-mqtt와-ros2-데이터)
-    - 10.1 [MQTT](#101-mqtt) · 10.2 [ROS2 값 변환](#102-ros2-값-변환)
-11. [확장과 테스트](#11-확장과-테스트)
-    - 11.1 [변경할 때 함께 맞출 곳](#111-변경할-때-함께-맞출-곳) · 11.2 [문법 변경](#112-문법-변경) · 11.3 [테스트](#113-테스트)
-12. [현재 제약](#12-현재-제약)
+- [mdt-client](#mdt-client)
+  - [목차](#목차)
+  - [1. 개요](#1-개요)
+    - [1.1 주요 기능](#11-주요-기능)
+    - [1.2 프로젝트 구조](#12-프로젝트-구조)
+    - [1.3 기능별 출발점](#13-기능별-출발점)
+    - [1.4 관련 문서](#14-관련-문서)
+  - [2. 빌드](#2-빌드)
+    - [2.1 요구 사항](#21-요구-사항)
+    - [2.2 빌드 명령](#22-빌드-명령)
+    - [2.3 의존성](#23-의존성)
+    - [2.4 Docker 이미지](#24-docker-이미지)
+  - [3. 전체 구조](#3-전체-구조)
+    - [3.1 호출 흐름](#31-호출-흐름)
+    - [3.2 Registry·Repository·Service](#32-registryrepositoryservice)
+  - [4. 접속](#4-접속)
+    - [4.1 설정 파일](#41-설정-파일)
+    - [4.2 접속 방법](#42-접속-방법)
+    - [4.3 서비스 경로](#43-서비스-경로)
+    - [4.4 빠른 시작](#44-빠른-시작)
+  - [5. 인스턴스와 AAS 서비스](#5-인스턴스와-aas-서비스)
+    - [5.1 인스턴스 관리](#51-인스턴스-관리)
+    - [5.2 요소와 첨부파일](#52-요소와-첨부파일)
+  - [6. 모델과 값](#6-모델과-값)
+    - [6.1 세 가지 표현](#61-세-가지-표현)
+    - [6.2 값 변환 규칙](#62-값-변환-규칙)
+    - [6.3 모델 변환](#63-모델-변환)
+  - [7. 참조와 MDT 표현식](#7-참조와-mdt-표현식)
+    - [7.1 참조 사용 순서](#71-참조-사용-순서)
+    - [7.2 표현식 예](#72-표현식-예)
+    - [7.3 시계열 참조](#73-시계열-참조)
+  - [8. 연산 실행](#8-연산-실행)
+    - [8.1 AAS Operation](#81-aas-operation)
+    - [8.2 태스크로 연산 실행](#82-태스크로-연산-실행)
+    - [8.3 외부 HTTP RPC](#83-외부-http-rpc)
+  - [9. 워크플로](#9-워크플로)
+    - [9.1 데이터 모델](#91-데이터-모델)
+    - [9.2 `ArgumentSpec`과 `TaskArgument`](#92-argumentspec과-taskargument)
+    - [9.3 태스크 명세](#93-태스크-명세)
+    - [9.4 워크플로 HTTP 관리](#94-워크플로-http-관리)
+  - [10. MQTT와 ROS2 데이터](#10-mqtt와-ros2-데이터)
+    - [10.1 MQTT](#101-mqtt)
+    - [10.2 ROS2 값 변환](#102-ros2-값-변환)
+  - [11. 확장과 테스트](#11-확장과-테스트)
+    - [11.1 변경할 때 함께 맞출 곳](#111-변경할-때-함께-맞출-곳)
+    - [11.2 문법 변경](#112-문법-변경)
+    - [11.3 테스트](#113-테스트)
+  - [12. 현재 제약](#12-현재-제약)
+  - [저자](#저자)
 
 ---
 
@@ -56,9 +78,7 @@ MDT Manager와 각 MDTInstance의 AAS 서비스에 HTTP로 접근해 AAS·Submod
 
 ### 1.2 프로젝트 구조
 
-`build.gradle`은 아래 세 소스 디렉터리를 하나의 main 소스셋으로 컴파일한다. 그래서 같은 Java 패키지가 여러
-디렉터리에 나뉘어 있다. `src/main/api`에도 인터페이스뿐 아니라 값 객체와 실행 코드가 있으므로 구현을 찾을 때는
-두 곳을 함께 본다.
+`build.gradle`은 아래 세 소스 디렉터리를 하나의 main 소스셋으로 컴파일한다. 그래서 같은 Java 패키지가 여러 디렉터리에 나뉘어 있다. `src/main/api`에도 인터페이스뿐 아니라 값 객체와 실행 코드가 있으므로 구현을 찾을 때는 두 곳을 함께 본다.
 
 | 경로 | 내용 |
 | --- | --- |
@@ -122,8 +142,7 @@ gradle build                     # 컴파일 + 테스트
 gradle shadowJar                 # 의존성을 포함한 fat jar
 ```
 
-일반 JAR와 Shadow JAR는 `build/libs`에 생긴다. 빌드 설정에 산출물 이름(`mdt-client-all.jar`)이나 main class는
-고정되어 있지 않다. Docker 스크립트는 `mdt-client-all.jar`라는 이름을 기대하므로 배포할 때 이름을 맞춘다.
+일반 JAR와 Shadow JAR는 `build/libs`에 생긴다. 빌드 설정에 산출물 이름(`mdt-client-all.jar`)이나 main class는 고정되어 있지 않다. Docker 스크립트는 `mdt-client-all.jar`라는 이름을 기대하므로 배포할 때 이름을 맞춘다.
 
 ### 2.3 의존성
 
@@ -143,8 +162,7 @@ gradle shadowJar                 # 의존성을 포함한 fat jar
 
 ### 2.4 Docker 이미지
 
-`docker/` 디렉터리에 이미지 빌드 스크립트가 있다. `build_image.sh`는 `$MDT_CLIENT_HOME/mdt-client-all.jar`와
-설정 파일(`mdt_client_config.yaml`, `logback.xml`)로 이미지를 만든다.
+`docker/` 디렉터리에 이미지 빌드 스크립트가 있다. `build_image.sh`는 `$MDT_CLIENT_HOME/mdt-client-all.jar`와 설정 파일(`mdt_client_config.yaml`, `logback.xml`)로 이미지를 만든다.
 
 ```bash
 cd docker
@@ -176,9 +194,7 @@ flowchart TD
     T --> O[AAS Operation / REST RPC]
 ```
 
-`MDTManager`는 인스턴스 관리자, Submodel 레지스트리, 워크플로 관리자를 제공하는 최상위 계약이고, HTTP 구현인
-`HttpMDTManager`가 하위 클라이언트를 만든다. Manager로 인스턴스를 찾은 뒤에는 인스턴스 descriptor의 서비스 주소로
-실제 AAS·Submodel에 접근한다.
+`MDTManager`는 인스턴스 관리자, Submodel 레지스트리, 워크플로 관리자를 제공하는 최상위 계약이고, HTTP 구현인 `HttpMDTManager`가 하위 클라이언트를 만든다. Manager로 인스턴스를 찾은 뒤에는 인스턴스 descriptor의 서비스 주소로 실제 AAS·Submodel에 접근한다.
 
 ### 3.2 Registry·Repository·Service
 
@@ -213,8 +229,7 @@ mqttEndpoint: "tcp://localhost:1883"    # 선택
 | `workflowManagerUrl` | workflow manager의 base URL. 생략하면 `mdtUrl`을 쓴다 |
 | `mqttEndpoint` | MDTInstance 이벤트를 받을 MQTT broker. 지정하면 접속할 때 broker에 연결한다 |
 
-`MDTClientConfig.load(File)`은 파일 내용을 Apache Commons Text의 `StringSubstitutor`로 치환한 뒤 YAML로 읽는다.
-그래서 `${env:MDT_URL}` 같은 환경 변수 표현을 쓸 수 있다.
+`MDTClientConfig.load(File)`은 파일 내용을 Apache Commons Text의 `StringSubstitutor`로 치환한 뒤 YAML로 읽는다. 그래서 `${env:MDT_URL}` 같은 환경 변수 표현을 쓸 수 있다.
 
 ### 4.2 접속 방법
 
@@ -234,9 +249,7 @@ mqttEndpoint: "tcp://localhost:1883"    # 선택
 
 `MDT_CLIENT_HOME`을 지정하면 현재 작업 디렉터리는 찾지 않는다.
 
-접속 메소드는 프록시 객체를 만들 뿐이고, HTTP 서버가 살아 있는지는 `ping()`이나 실제 API 호출에서 드러난다.
-`HttpMDTManager.Builder`는 인증서를 검증하지 않는(trust-all) HTTP 클라이언트를 만든다. 인증서 검증이 필요한
-배포라면 이 구성과 하위 클라이언트에 넘기는 HTTP 클라이언트를 검토해야 한다.
+접속 메소드는 프록시 객체를 만들 뿐이고, HTTP 서버가 살아 있는지는 `ping()`이나 실제 API 호출에서 드러난다. `HttpMDTManager.Builder`는 인증서를 검증하지 않는(trust-all) HTTP 클라이언트를 만든다. 인증서 검증이 필요한 배포라면 이 구성과 하위 클라이언트에 넘기는 HTTP 클라이언트를 검토해야 한다.
 
 ### 4.3 서비스 경로
 
@@ -251,8 +264,7 @@ mqttEndpoint: "tcp://localhost:1883"    # 선택
 
 ### 4.4 빠른 시작
 
-`line-01` 인스턴스의 `Temperature` 파라미터를 읽는다. Manager에 인스턴스와 파라미터가 등록되어 있고, 인스턴스
-서비스에 접근할 수 있어야 한다.
+`line-01` 인스턴스의 `Temperature` 파라미터를 읽는다. Manager에 인스턴스와 파라미터가 등록되어 있고, 인스턴스 서비스에 접근할 수 있어야 한다.
 
 ```java
 import mdt.client.HttpMDTManager;
@@ -284,10 +296,7 @@ public class ReadParameter {
 
 ### 5.1 인스턴스 관리
 
-`MDTInstanceManager`는 id·AAS id·자산 id·Submodel id로 조회, 필터 조회, 등록·제거를 제공한다.
-`HttpMDTInstanceManager`는 `/instance-manager/instances` 계열 API와 multipart 업로드를 쓴다. 필터 문자열은 서버에
-그대로 전달되므로 문법은 Manager 구현을 따른다. 리터럴은 `MDTInstanceManager.toFilterLiteral(value)`로 만들면
-작은따옴표가 escape된다.
+`MDTInstanceManager`는 id·AAS id·자산 id·Submodel id로 조회, 필터 조회, 등록·제거를 제공한다. `HttpMDTInstanceManager`는 `/instance-manager/instances` 계열 API와 multipart 업로드를 쓴다. 필터 문자열은 서버에 그대로 전달되므로 문법은 Manager 구현을 따른다. 리터럴은 `MDTInstanceManager.toFilterLiteral(value)`로 만들면 작은따옴표가 escape된다.
 
 ```java
 MDTInstance inst = manager.getInstance("line-01");
@@ -312,8 +321,7 @@ List<MDTInstance> stopped = manager.getInstanceAllByFilter("instance.status = 'S
 - `getSubmodelServiceByIdShort()` 같은 단건 조회는 `FOption`을 돌려준다. `get()` 대신 `getOrThrow()`로 없는 경우를
   명확히 처리한다.
 - `InstanceStatusMonitor`는 상태 변화를 감지하면 그 대상을 감시 목록에서 빼고 listener에 알린다. 계속 지켜보려면
-  다시 등록한다. 여러 인스턴스를 시작·중지하는 보조 타입으로 `StartInstances`, `StartMDTInstances`,
-  `StopMDTInstances`가 있다.
+  다시 등록한다. 여러 인스턴스를 시작·중지하는 보조 타입으로 `StartInstances`, `StartMDTInstances`, `StopMDTInstances`가 있다.
 
 ### 5.2 요소와 첨부파일
 
@@ -330,12 +338,9 @@ List<MDTInstance> stopped = manager.getInstanceAllByFilter("instance.status = 'S
 | 첨부파일 | `readAttachmentByPath()`, `readAttachmentToTempFile()`, `putAttachmentByPath()`, `deleteAttachmentByPath()` | File 요소의 실제 내용 |
 | 연산 | `invokeOperationSync()`, `invokeOperationAsync()`, `runOperation()` | AAS 연산 실행 (8장) |
 
-- HTTP 구현의 `getSubmodel(Modifier)`와 `getSubmodelElementByPath(path, Modifier)`는 `Modifier.VALUE`를 받지 않는다
-  (`IllegalArgumentException`). 값을 읽을 때는 전용 메소드를 쓴다.
-- 값 전용 응답은 prototype의 idShort로 감싼 JSON을 기대한다. 일부 서버가 `SerializationException`으로 응답하면
-  요소 전체를 조회하는 방식으로 우회한다. 모든 AAS 서버의 응답 형태와 자동으로 호환된다고 가정하지 않는다.
-- Submodel id는 URL에서 Base64 URL-safe로 인코딩한다. URL을 직접 조립하지 말고 Repository·Service API와
-  `AASUtils`·`DescriptorUtils`를 쓰면 id와 idShortPath의 인코딩을 혼동하지 않는다.
+- HTTP 구현의 `getSubmodel(Modifier)`와 `getSubmodelElementByPath(path, Modifier)`는 `Modifier.VALUE`를 받지 않는다 (`IllegalArgumentException`). 값을 읽을 때는 전용 메소드를 쓴다.
+- 값 전용 응답은 prototype의 idShort로 감싼 JSON을 기대한다. 일부 서버가 `SerializationException`으로 응답하면 요소 전체를 조회하는 방식으로 우회한다. 모든 AAS 서버의 응답 형태와 자동으로 호환된다고 가정하지 않는다.
+- Submodel id는 URL에서 Base64 URL-safe로 인코딩한다. URL을 직접 조립하지 말고 Repository·Service API와 `AASUtils`·`DescriptorUtils`를 쓰면 id와 idShortPath의 인코딩을 혼동하지 않는다.
 
 ---
 
@@ -359,19 +364,15 @@ ElementValue parsed = ElementValues.parseValueJsonString("24.0", restored);  // 
 ```
 
 - `ElementValues.getValue(sme)`는 AAS 요소에서 값을 꺼낸다.
-- 요소에 값을 넣는 메소드는 값의 형태에 따라 다르다. 값 객체는 `update(sme, ElementValue)`, 값 JSON은
-  `updateFromValueJson(sme, JsonNode | String)`(문자열 속성이면 `"\"abc\""`), AAS 값 문자열은
-  `updateFromValueString(sme, String)`(`abc`, `42`), Java 숫자는 `updateValue(sme, Number)`다.
+- 요소에 값을 넣는 메소드는 값의 형태에 따라 다르다. 값 객체는 `update(sme, ElementValue)`, 값 JSON은 `updateFromValueJson(sme, JsonNode | String)`(문자열 속성이면 `"\"abc\""`), AAS 값 문자열은 `updateFromValueString(sme, String)`(`abc`, `42`), Java 숫자는 `updateValue(sme, Number)`다.
 - 이 메소드들은 메모리의 Java 객체만 바꾼다. 서버에 저장하려면 Service나 활성화된 참조의 쓰기 API를 부른다.
 
 주요 값 타입은 `PropertyValue`, `ElementCollectionValue`, `ElementListValue`, `RangeValue`,
-`MultiLanguagePropertyValue`, `FileValue`, `ReferenceElementValue`, `OperationVariableValue`다. 형식과 API는
-[mdt.model README](src/main/api/mdt/model/README.md)의 5장에 정리되어 있다.
+`MultiLanguagePropertyValue`, `FileValue`, `ReferenceElementValue`, `OperationVariableValue`다. 형식과 API는[mdt.model README](src/main/api/mdt/model/README.md)의 5장에 정리되어 있다.
 
 ### 6.2 값 변환 규칙
 
-`mdt.aas.DataTypes`는 AAS XSD 타입과 Java 값, JSON 값, JDBC 값 사이의 변환을 맡는다. 변환은 값을 조용히 바꾸지
-않는다.
+`mdt.aas.DataTypes`는 AAS XSD 타입과 Java 값, JSON 값, JDBC 값 사이의 변환을 맡는다. 변환은 값을 조용히 바꾸지 않는다.
 
 | 대상 | 규칙 |
 | --- | --- |
@@ -388,23 +389,15 @@ ElementValue parsed = ElementValues.parseValueJsonString("24.0", restored);  // 
 
 ### 6.3 모델 변환
 
-- `MDTModelSerDe`의 `readValue()`·`toJsonString(Object)`는 aas4j serializer/deserializer를 쓴다. `getJsonMapper()`는
-  Java 시간 모듈 등을 갖춘 Jackson mapper를 돌려준다. 모델 다형성과 사용자 serializer가 개입하므로 기본
-  `ObjectMapper`로 대신하지 않는다.
-- `AASUtils.readEnvironment(File)`은 JSON Environment를 읽고, AAS가 정확히 하나인지, Submodel id가 중복되지 않는지,
-  AAS의 Submodel 참조가 모두 있는지 검사한다. 입력은 JSON 파일이다(AASX가 아니다).
-- MDT 표준 모델(`sm.info`, `sm.data`, `sm.ai`, `sm.simulation`, `sm.shape`, `timeseries`)은 `SubmodelEntity`·
-  `SubmodelElementCollectionEntity`와 `@PropertyField`, `@SMCollectionField`, `@SMListField` 등의 어노테이션으로
-  Java 필드와 AAS 요소를 연결한다. 리플렉션과 JavaBean 접근자를 쓰므로 어노테이션뿐 아니라 getter/setter와 타입도
-  맞아야 한다. 자세한 내용은 [mdt.model README](src/main/api/mdt/model/README.md)의 7·8장에 있다.
+- `MDTModelSerDe`의 `readValue()`·`toJsonString(Object)`는 aas4j serializer/deserializer를 쓴다. `getJsonMapper()`는 Java 시간 모듈 등을 갖춘 Jackson mapper를 돌려준다. 모델 다형성과 사용자 serializer가 개입하므로 기본 `ObjectMapper`로 대신하지 않는다.
+- `AASUtils.readEnvironment(File)`은 JSON Environment를 읽고, AAS가 정확히 하나인지, Submodel id가 중복되지 않는지, AAS의 Submodel 참조가 모두 있는지 검사한다. 입력은 JSON 파일이다(AASX가 아니다).
+- MDT 표준 모델(`sm.info`, `sm.data`, `sm.ai`, `sm.simulation`, `sm.shape`, `timeseries`)은 `SubmodelEntity`· `SubmodelElementCollectionEntity`와 `@PropertyField`, `@SMCollectionField`, `@SMListField` 등의 어노테이션으로 Java 필드와 AAS 요소를 연결한다. 리플렉션과 JavaBean 접근자를 쓰므로 어노테이션뿐 아니라 getter/setter와 타입도 맞아야 한다. 자세한 내용은 [mdt.model README](src/main/api/mdt/model/README.md)의 7·8장에 있다.
 
 ---
 
 ## 7. 참조와 MDT 표현식
 
-`ElementReference`는 값이 저장된 **위치**에 접근하는 객체로, 값 자체인 `ElementValue`와 구분된다.
-`MDTElementReference`는 인스턴스 관리자를 통해 해석되는 원격 참조이고, `FileStoreReference`는 로컬 파일에 저장된
-요소를 다룬다. 문법 전체와 API는 [mdt.model.sm.ref README](src/main/api/mdt/model/sm/ref/README.md)에 있다.
+`ElementReference`는 값이 저장된 **위치**에 접근하는 객체로, 값 자체인 `ElementValue`와 구분된다. `MDTElementReference`는 인스턴스 관리자를 통해 해석되는 원격 참조이고, `FileStoreReference`는 로컬 파일에 저장된 요소를 다룬다. 문법 전체와 API는 [mdt.model.sm.ref README](src/main/api/mdt/model/sm/ref/README.md)에 있다.
 
 ### 7.1 참조 사용 순서
 
@@ -412,12 +405,9 @@ ElementValue parsed = ElementValues.parseValueJsonString("24.0", restored);  // 
 2. `activate(MDTInstanceManager)`로 인스턴스·Submodel·요소 경로를 확정한다.
 3. `read()`, `readValue()`, `updateValue()` 또는 첨부파일 API를 부른다.
 
-파싱에 성공했다고 대상이 실제로 있는 것은 아니다. 활성화 전에는 서비스 접근 메소드를 쓸 수 없고, 파라미터처럼
-경로를 동적으로 찾는 참조는 idShortPath도 활성화 후에 정해진다. 일반 요소 참조의 경로는 생성할 때 정해진다.
+파싱에 성공했다고 대상이 실제로 있는 것은 아니다. 활성화 전에는 서비스 접근 메소드를 쓸 수 없고, 파라미터처럼 경로를 동적으로 찾는 참조는 idShortPath도 활성화 후에 정해진다. 일반 요소 참조의 경로는 생성할 때 정해진다.
 
-파싱 흐름은 `MdtExpr.g4 → MdtExprLexer/Parser → MDTExpressionVisitor → *Expr.evaluate()`다. 일반 식은
-`MDTExpressionParser.parseExpr()`, 값 리터럴은 `parseValueLiteral()`, 요소 참조는 `ElementReferences.parseExpr()`로
-파싱하며, 뒤에 남는 토큰이 있으면 오류다.
+파싱 흐름은 `MdtExpr.g4 → MdtExprLexer/Parser → MDTExpressionVisitor → *Expr.evaluate()`다. 일반 식은 `MDTExpressionParser.parseExpr()`, 값 리터럴은 `parseValueLiteral()`, 요소 참조는 `ElementReferences.parseExpr()`로 파싱하며, 뒤에 남는 토큰이 있으면 오류다.
 
 ```java
 var ref = ElementReferences.parseExpr("param:line-01:Temperature");
@@ -435,15 +425,11 @@ var restored = ElementReferences.parseJsonString(ref.toJsonString());   // JSON 
 | `opvar:line-01:Ops:Calculate:out:0` | AAS Operation 요소의 첫 출력 변수 |
 | `timeseries:line-01:Log#last=100` | 최근 100개 시계열 레코드 |
 
-`oparg`는 MDT 연산 모델의 인자, `opvar`는 AAS Operation 요소 안의 변수를 가리킨다. Submodel을 전역 id로 가리킬
-때는 `submodel:id='urn:example:submodel'` 형식을 쓴다. mdt-instance 내부의 `ElementLocation` 표현과 달리 여기에는
-인스턴스 id가 들어간다.
+`oparg`는 MDT 연산 모델의 인자, `opvar`는 AAS Operation 요소 안의 변수를 가리킨다. Submodel을 전역 id로 가리킬 때는 `submodel:id='urn:example:submodel'` 형식을 쓴다. mdt-instance 내부의 `ElementLocation` 표현과 달리 여기에는 인스턴스 id가 들어간다.
 
 ### 7.3 시계열 참조
 
-`TimeSeriesRecordsReference`는 Submodel의 `ReadRecordsByRange` 연산을 호출해 레코드를 읽는다. DB에 직접 연결하는
-클라이언트가 아니다. 조회 범위는 개수(`Count`), 최근 기간(`Trailing`), 절대 시각(`Absolute`), 시작 시각과 개수
-(`Since`)로 표현한다.
+`TimeSeriesRecordsReference`는 Submodel의 `ReadRecordsByRange` 연산을 호출해 레코드를 읽는다. DB에 직접 연결하는 클라이언트가 아니다. 조회 범위는 개수(`Count`), 최근 기간(`Trailing`), 절대 시각(`Absolute`), 시작 시각과 개수 (`Since`)로 표현한다.
 
 ```text
 timeseries:line-01:Log#last=100
@@ -451,8 +437,7 @@ timeseries:line-01:Log#last=1h@latest|current,voltage
 timeseries:line-01:Log#last=1h@now|current
 ```
 
-`latest`는 마지막 레코드 시각, `now`는 현재 시각이 기준이다. 컬럼을 지정하면 `Time` 컬럼을 앞에 자동으로 붙인다.
-시계열 참조는 `write()`·`updateValue()`를 지원하지 않는다.
+`latest`는 마지막 레코드 시각, `now`는 현재 시각이 기준이다. 컬럼을 지정하면 `Time` 컬럼을 앞에 자동으로 붙인다. 시계열 참조는 `write()`·`updateValue()`를 지원하지 않는다.
 
 ---
 

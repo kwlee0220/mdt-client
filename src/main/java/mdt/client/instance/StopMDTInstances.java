@@ -23,7 +23,7 @@ import com.google.common.collect.Sets;
 
 import utils.InternalException;
 import utils.Preconditions;
-import utils.UnitUtils;
+import utils.Durations;
 import utils.async.Executions;
 import utils.async.StartableExecution;
 import utils.func.Nullables;
@@ -60,7 +60,7 @@ import mdt.model.instance.MDTInstanceStatus;
  */
 public class StopMDTInstances implements CheckedRunnableX<InterruptedException> {
 	private static final Logger s_logger = LoggerFactory.getLogger(StopMDTInstances.class);
-	private static final Duration DEFAULT_POLLING_INTERVAL = UnitUtils.parseDuration("1s");
+	private static final Duration DEFAULT_POLLING_INTERVAL = Durations.parse("1s");
 
 	private final MDTInstanceManager m_manager;
 	private final List<String> m_instanceIdList;

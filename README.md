@@ -325,8 +325,7 @@ List<MDTInstance> stopped = manager.getInstanceAllByFilter("instance.status = 'S
 
 ### 5.2 요소와 첨부파일
 
-`SubmodelService`가 Submodel 단위 작업을 정의하고 `HttpSubmodelServiceClient`가 HTTP로 구현한다. 요소 경로는
-`DataInfo.Equipment.EquipmentParameterValues[0].ParameterValue` 같은 idShortPath다.
+`SubmodelService`가 Submodel 단위 작업을 정의하고 `HttpSubmodelServiceClient`가 HTTP로 구현한다. 요소 경로는 `DataInfo.Equipment.EquipmentParameterValues[0].ParameterValue` 같은 idShortPath다.
 
 | 목적 | 대표 API | 설명 |
 | --- | --- | --- |
@@ -445,8 +444,7 @@ timeseries:line-01:Log#last=1h@now|current
 
 ### 8.1 AAS Operation
 
-가장 낮은 수준의 API는 `SubmodelService.invokeOperationSync()`와 `invokeOperationAsync()`다. 비동기 호출은
-`OperationHandle`을 돌려주고, 상태·결과 조회 API로 이어진다. 이를 감싼 실행 방법이 두 가지 있다.
+가장 낮은 수준의 API는 `SubmodelService.invokeOperationSync()`와 `invokeOperationAsync()`다. 비동기 호출은 `OperationHandle`을 돌려주고, 상태·결과 조회 API로 이어진다. 이를 감싼 실행 방법이 두 가지 있다.
 
 | 방법 | 동작 | 종료 상태 처리 |
 | --- | --- | --- |
@@ -461,8 +459,7 @@ timeseries:line-01:Log#last=1h@now|current
 
 ### 8.2 태스크로 연산 실행
 
-기존 Operation의 `Speed` 입력을 설정하고 `Result` 출력을 다른 요소에 반영하는 예다. Operation, 인자, 출력 대상은
-모델에 미리 있어야 한다.
+기존 Operation의 `Speed` 입력을 설정하고 `Result` 출력을 다른 요소에 반영하는 예다. Operation, 인자, 출력 대상은 모델에 미리 있어야 한다.
 
 ```java
 var manager = HttpMDTManager.connect("http://localhost:12985").getInstanceManager();
@@ -476,16 +473,13 @@ var task = AASOperationTask.builder()
 Map<String,SubmodelElement> outputs = task.run(manager);
 ```
 
-- `AbstractOperationTask`는 입력·입출력 인자를 반영하고, 연산이 끝나면 출력 참조를 갱신한다. 출력 쓰기에서 난
-  `IOException`은 경고 로그만 남기므로, 연산 성공이 곧 모든 출력 저장 성공은 아니다.
+- `AbstractOperationTask`는 입력·입출력 인자를 반영하고, 연산이 끝나면 출력 참조를 갱신한다. 출력 쓰기에서 난 `IOException`은 경고 로그만 남기므로, 연산 성공이 곧 모든 출력 저장 성공은 아니다.
 - Builder로 만든 태스크의 `cancel()`은 `false`를 돌려주고 `getTaskDescriptor()`는 `null`이다.
-- `OperationSubmodelTask`는 Submodel의 `Operation` 요소를 호출하며, 지정하지 않은 입력을 AI·Simulation 모델의 입력
-  정의에서 채운다.
+- `OperationSubmodelTask`는 Submodel의 `Operation` 요소를 호출하며, 지정하지 않은 입력을 AI·Simulation 모델의 입력 정의에서 채운다.
 
 ### 8.3 외부 HTTP RPC
 
-외부 HTTP 서비스를 연산으로 부를 때는 `RESTfulRpcTask` 또는 `RESTfulAsyncRpcTask`와 그 기반인 `utils.rpc.restful`
-클라이언트를 쓴다.
+외부 HTTP 서비스를 연산으로 부를 때는 `RESTfulRpcTask` 또는 `RESTfulAsyncRpcTask`와 그 기반인 `utils.rpc.restful` 클라이언트를 쓴다.
 
 | 구현 | 필수 옵션 | 실행 방식 |
 | --- | --- | --- |
@@ -493,11 +487,9 @@ Map<String,SubmodelElement> outputs = task.run(manager);
 | `RESTfulAsyncRpcTask` | `baseUrl`, `endpoint` | 비동기 실행과 상태 polling. 기본 poll 3초 |
 
 - 두 태스크 모두 입력을 값 JSON으로 바꿔 보낸다.
-- 출력은 대상 참조에서 읽은 요소에 반영해 Map으로 돌려줄 뿐 **원격 참조에 저장하지는 않는다**. 원격 모델에도
-  기록하려면 호출하는 쪽에서 저장한다.
+- 출력은 대상 참조에서 읽은 요소에 반영해 Map으로 돌려줄 뿐 **원격 참조에 저장하지는 않는다**. 원격 모델에도 기록하려면 호출하는 쪽에서 저장한다.
 - 두 구현의 `cancel()`은 `false`를 돌려준다.
-- `HttpOperationClient`는 `@Deprecated(forRemoval=true)`이고 mdt-operation-http의 `OperationController`와 URL·메시지
-  형식이 맞지 않는다. `OperationRequest`·`OperationResponse`도 새 RPC 계약의 예제로 쓰지 않는다.
+- `HttpOperationClient`는 `@Deprecated(forRemoval=true)`이고 mdt-operation-http의 `OperationController`와 URL·메시지 형식이 맞지 않는다. `OperationRequest`·`OperationResponse`도 새 RPC 계약의 예제로 쓰지 않는다.
 
 ---
 
@@ -528,11 +520,9 @@ Map<String,SubmodelElement> outputs = task.run(manager);
 | 참조 얻기 | `getReferenceExpr()`, `resolveReference(manager)`(부를 때마다 새로 해석) | `getReference()` |
 
 - `ReferenceArgument`는 생성할 때(코드·JSON 모두) 참조 표현식의 문법을 검사한다.
-- `ArgumentSpec`의 식별자는 공백일 수 없고, `literal(id, Integer)` 같은 편의 메소드는 `null` 값을 거부한다.
-  JSON의 `id`·`taskId`·`argumentName`·`reference`는 비어 있지 않은 JSON 문자열이어야 한다.
+- `ArgumentSpec`의 식별자는 공백일 수 없고, `literal(id, Integer)` 같은 편의 메소드는 `null` 값을 거부한다. JSON의 `id`·`taskId`·`argumentName`·`reference`는 비어 있지 않은 JSON 문자열이어야 한다.
 - `TaskOutputArgument.getOutputArgumentId()`(JSON 필드 `argumentName`)는 앞선 태스크의 출력 인자 id다.
-- 두 타입 모두 감싼 참조·값으로 `equals`를 비교한다. 감싼 `ElementValue`가 가변이면(예:
-  `MultiLanguagePropertyValue`) 값을 바꿀 때 `hashCode`도 바뀌므로, 해시 컬렉션에 넣은 인자의 값은 바꾸지 않는다.
+- 두 타입 모두 감싼 참조·값으로 `equals`를 비교한다. 감싼 `ElementValue`가 가변이면(예: `MultiLanguagePropertyValue`) 값을 바꿀 때 `hashCode`도 바뀌므로, 해시 컬렉션에 넣은 인자의 값은 바꾸지 않는다.
 - `ArgumentSpec`·`TaskArgument`·`ElementValues`의 `parseJsonString`은 문자열 전체가 JSON 값 하나여야 한다.
 
 ### 9.3 태스크 명세
@@ -557,8 +547,7 @@ Map<String,SubmodelElement> outputs = task.run(manager);
 }
 ```
 
-`TaskDescriptor.parseJsonString()`은 명세만 읽으며 실행 객체를 만들지는 않는다. `SetTask`와 AAS 연산 태스크는
-Builder로, REST RPC 태스크는 descriptor를 받는 생성자로 만든다.
+`TaskDescriptor.parseJsonString()`은 명세만 읽으며 실행 객체를 만들지는 않는다. `SetTask`와 AAS 연산 태스크는 Builder로, REST RPC 태스크는 descriptor를 받는 생성자로 만든다.
 
 `TaskDescriptors`는 화면 표시용 짧은 이름을 정한다. 실행 클래스를 찾는 팩토리가 아니다.
 
@@ -571,8 +560,7 @@ Builder로, REST RPC 태스크는 descriptor를 받는 생성자로 만든다.
 | `mdt.task.SetTask` | `Copy` |
 | `mdt.task.PythonScriptTask` | `PythonScript` (문자열로만 등록, 이 프로젝트에 클래스는 없다) |
 
-짧은 이름을 등록한다고 다른 프로젝트에 실행 기능이 생기지는 않는다. workflow/Airflow 연결 절차는
-[연산자 추가 가이드](../mdt-workflow/docs/adding-operator.md)를 본다.
+짧은 이름을 등록한다고 다른 프로젝트에 실행 기능이 생기지는 않는다. workflow/Airflow 연결 절차는 [연산자 추가 가이드](../mdt-workflow/docs/adding-operator.md)를 본다.
 
 ### 9.4 워크플로 HTTP 관리
 
@@ -588,13 +576,8 @@ Builder로, REST RPC 태스크는 descriptor를 받는 생성자로 만든다.
 | `stopWorkflow(name)` | `PUT /workflows/{name}/stop` |
 | `getWorkflowLog(name, podName)` | `GET /workflows/{name}/log/{podName}` |
 
-모델 id와 실행 이름은 다른 식별자다. `startWorkflow()`가 돌려준 `Workflow.getName()`으로 이후 실행을 조회·중지한다.
-`startWorkflow(modelId, runId)`는 실행 id를 클라이언트가 정한다. 같은 `runId`의 실행이 이미 있으면 새로 시작하지 않고 그
-실행을 돌려주므로, 응답을 받지 못한(시간 초과 등) 시작 요청을 같은 `runId`로 다시 보내도 실행은 하나만 생긴다.
-`listWorkflowIds()`와 `getWorkflowStatus()`는 `UnsupportedOperationException`을 던지므로, 목록과 상태는
-`getWorkflowAll()`과 `getWorkflow(name).getStatus()`로 얻는다.
-`suspendWorkflow()`와 `resumeWorkflow()`도 `UnsupportedOperationException`을 던진다(Airflow 엔진에 대응 기능이 없어
-서버에도 해당 엔드포인트가 없다).
+모델 id와 실행 이름은 다른 식별자다. `startWorkflow()`가 돌려준 `Workflow.getName()`으로 이후 실행을 조회·중지한다. `startWorkflow(modelId, runId)`는 실행 id를 클라이언트가 정한다. 같은 `runId`의 실행이 이미 있으면 새로 시작하지 않고 그 실행을 돌려주므로, 응답을 받지 못한(시간 초과 등) 시작 요청을 같은 `runId`로 다시 보내도 실행은 하나만 생긴다.
+`listWorkflowIds()`와 `getWorkflowStatus()`는 `UnsupportedOperationException`을 던지므로, 목록과 상태는 `getWorkflowAll()`과 `getWorkflow(name).getStatus()`로 얻는다. `suspendWorkflow()`와 `resumeWorkflow()`도 `UnsupportedOperationException`을 던진다(Airflow 엔진에 대응 기능이 없어 서버에도 해당 엔드포인트가 없다).
 
 ---
 
@@ -609,20 +592,16 @@ MQTT를 쓰는 경로는 두 가지이고, 기능이 서로 다르다.
 | `HttpMDTManager`의 MQTT 연결 | `mqttEndpoint`를 지정하면 `/mdt/manager/instances/#`를 QoS 0으로 구독하고 `MDTManagerMqttMessage`를 JVM 전역 EventBus에 게시한다. 연결 실패는 경고로만 남는다. 자동 재연결 설정과 공개 close/unregister API는 없다 |
 | `MqttService` | 범용 publish/subscribe 비동기 서비스. 초기 연결 재시도, Paho 자동 재연결, 재연결 후 재구독, `+`·`#` 토픽 분배를 지원한다 |
 
-- `HttpMDTInstanceManager`는 상태 이벤트를 받아도 인스턴스 descriptor를 갱신하지 않는다. 이벤트를 구독한다고
-  descriptor가 자동으로 바뀌지는 않는다.
+- `HttpMDTInstanceManager`는 상태 이벤트를 받아도 인스턴스 descriptor를 갱신하지 않는다. 이벤트를 구독한다고 descriptor가 자동으로 바뀌지는 않는다.
 - 관리자 프록시는 호출마다 새로 만들어질 수 있으므로 만들어 둔 것을 재사용한다.
 - `MqttService`가 RUNNING이 되었다고 broker에 연결된 것은 아니다. 연결 여부는 `isConnected()`로 확인한다.
-- `MqttService.subscribe()`는 구독 핸들(`MqttService.Subscription`)을 돌려주며, `close()`/`unsubscribe()`로 그
-  구독만 해제한다(여러 번 불러도 한 번만 해제된다). 잘못된 토픽 필터는 등록 전에 `IllegalArgumentException`이다.
-- broker 통신(구독·해제·발행)은 내부 잠금 밖에서 하므로 수신이 밀려도 메시지 분배와 교착되지 않는다. 구독·해제
-  응답은 작업 제한 시간(`setOperationTimeout()`, 기본 10초)까지만 기다리고, 재연결 후 재구독은 별도 스레드에서 한다.
+- `MqttService.subscribe()`는 구독 핸들(`MqttService.Subscription`)을 돌려주며, `close()`/`unsubscribe()`로 그 구독만 해제한다(여러 번 불러도 한 번만 해제된다). 잘못된 토픽 필터는 등록 전에 `IllegalArgumentException`이다.
+- broker 통신(구독·해제·발행)은 내부 잠금 밖에서 하므로 수신이 밀려도 메시지 분배와 교착되지 않는다. 구독·해제 응답은 작업 제한 시간(`setOperationTimeout()`, 기본 10초)까지만 기다리고, 재연결 후 재구독은 별도 스레드에서 한다.
 - 수신 DEBUG 로그에는 payload 대신 토픽, 바이트 수, QoS, retained 여부만 남긴다.
 
 ### 10.2 ROS2 값 변환
 
-`mdt.rt`는 ROS2 노드나 통신 서버를 실행하지 않는다. `Ros2Types`의 record와 `Ros2SerDes`가 JSON·Java record·
-`ElementValue` 사이를 변환한다.
+`mdt.rt`는 ROS2 노드나 통신 서버를 실행하지 않는다. `Ros2Types`의 record와 `Ros2SerDes`가 JSON·Java record·`ElementValue` 사이를 변환한다.
 
 | 타입 | 내용 |
 | --- | --- |
@@ -639,11 +618,9 @@ MQTT를 쓰는 경로는 두 가지이고, 기능이 서로 다르다.
 }
 ```
 
-- 이 형식은 ROS `sensor_msgs/JointState`의 `name`·`position` 병렬 배열이나 rosbridge의 `op`·`topic`·`msg` 프레임과
-  다르다.
+- 이 형식은 ROS `sensor_msgs/JointState`의 `name`·`position` 병렬 배열이나 rosbridge의 `op`·`topic`·`msg` 프레임과 다르다.
 - JointStates를 `ElementValue`로 바꾸면 position만 남고, 다시 바꾸면 velocity·effort는 빈 맵이다.
-- 관절 JSON의 null 값은 빼고, Pose 수치의 null은 NaN으로 처리하는 등 변환기마다 규칙이 다르다. 메타데이터를 모두
-  보존하는 범용 ROS2↔AAS 변환기로 쓰지 않는다.
+- 관절 JSON의 null 값은 빼고, Pose 수치의 null은 NaN으로 처리하는 등 변환기마다 규칙이 다르다. 메타데이터를 모두 보존하는 범용 ROS2↔AAS 변환기로 쓰지 않는다.
 
 ---
 
@@ -672,8 +649,7 @@ gradle test --tests 'mdt.model.sm.ref.*'
 
 ### 11.3 테스트
 
-테스트는 `src/test/java/mdt` 아래 `aas`, `client`(`instance`, `support`), `model`(`sm/ref`, `sm/value`, `sm/info` 등),
-`task`, `workflow/model`에 있다. 범위를 좁혀 실행할 수 있다.
+테스트는 `src/test/java/mdt` 아래 `aas`, `client`(`instance`, `support`), `model`(`sm/ref`, `sm/value`, `sm/info` 등), `task`, `workflow/model`에 있다. 범위를 좁혀 실행할 수 있다.
 
 ```bash
 gradle test --tests 'mdt.model.sm.value.PropertyValueTest'
@@ -681,8 +657,7 @@ gradle test --tests 'mdt.model.sm.ref.ElementReferencesTest'
 gradle test --tests 'mdt.workflow.model.ArgumentSpecRoundTripTest'
 ```
 
-참조는 표현식과 JSON 양쪽의 왕복 변환을 검증하고, 원격 API는 대상 서버의 응답 형식도 확인한다. 태스크는 연산
-완료, 결과 Map 반환, 원격 출력 저장, 취소를 각각 따로 검증한다.
+참조는 표현식과 JSON 양쪽의 왕복 변환을 검증하고, 원격 API는 대상 서버의 응답 형식도 확인한다. 태스크는 연산 완료, 결과 Map 반환, 원격 출력 저장, 취소를 각각 따로 검증한다.
 
 ---
 

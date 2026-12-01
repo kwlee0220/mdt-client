@@ -611,6 +611,9 @@ modelType, valueType, semanticId, typeValueListElement)를 담는 불변 클래�
 | `TwinComposition` | CompositionID, CompositionType, CompositionItems(`ID`, `Reference`, `Description`), CompositionDependencies(`SourceId`, `TargetId`, `DependencyType`) |
 
 `MDTInstance`의 의존 조회(`getComponentInstanceAll` 등)는 TwinComposition의 구성 정보를 따른다.
+CompositionID와 CompositionType은 선택 항목이다. 없거나 비어 있으면 MDTManager가 등록할 때 인스턴스 id와
+AssetType을 쓴다. CompositionDependencies의 `SourceId`·`TargetId`는 이 id와 비교되므로, CompositionID를
+생략한 모델에서는 인스턴스 자신을 인스턴스 id로 가리킨다.
 
 ### 8.5 AI·Simulation·Shape
 
